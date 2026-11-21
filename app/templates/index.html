@@ -1,5 +1,160 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h1>FindIt – Smart Lost &amp; Found</h1>
-<p class="lead">One platform to find what's lost and return what's found.</p>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-blob blob-1"></div>
+  <div class="hero-blob blob-2"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="pill"><i class="bi bi-stars"></i> Smart Lost &amp; Found untuk civitas UI</span>
+        <h1 class="hero-title">Temukan yang hilang, <span class="text-gradient">kembalikan yang ditemukan.</span></h1>
+        <p class="hero-lead">
+          Satu tempat untuk melaporkan, mencari, dan mencocokkan barang hilang di lingkungan kampus.
+          Tidak perlu lagi menelusuri puluhan grup WhatsApp.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          {% if current_user.is_authenticated %}
+            {# TODO: ganti href="#" dengan url_for(...) setelah fitur laporan dibuat #}
+            <a href="#" class="btn btn-primary btn-lg"><i class="bi bi-plus-circle me-2"></i>Laporkan Barang</a>
+            <a href="#" class="btn btn-soft btn-lg"><i class="bi bi-search me-2"></i>Telusuri Barang</a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Mulai Sekarang <i class="bi bi-arrow-right ms-2"></i></a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-soft btn-lg">Saya sudah punya akun</a>
+          {% endif %}
+        </div>
+        <div class="hero-points">
+          <span><i class="bi bi-check-circle-fill"></i>Gratis</span>
+          <span><i class="bi bi-check-circle-fill"></i>Satu akun, dua peran</span>
+          <span><i class="bi bi-check-circle-fill"></i>Klaim terverifikasi</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="match-wrap">
+          <div class="float-chip chip-1"><i class="bi bi-bell-fill"></i> Kemungkinan cocok ditemukan</div>
+          <div class="match-card">
+            <div class="match-head">
+              <span><i class="bi bi-cpu text-primary me-2"></i>Smart Matching</span>
+              <small>Contoh</small>
+            </div>
+            <div class="match-item">
+              <div class="item-thumb thumb-lost"><i class="bi bi-cup-straw"></i></div>
+              <div>
+                <strong>Botol minum hitam</strong>
+                <small><i class="bi bi-geo-alt"></i> Perpustakaan UI · 18 Nov</small>
+              </div>
+              <span class="tag tag-lost">Hilang</span>
+            </div>
+            <div class="match-score">
+              <div class="score-num text-gradient">92%</div>
+              <div class="score-bar"><span></span></div>
+              <div class="score-label">tingkat kemiripan informasi</div>
+            </div>
+            <div class="match-item">
+              <div class="item-thumb thumb-found"><i class="bi bi-cup-straw"></i></div>
+              <div>
+                <strong>Botol minum hitam</strong>
+                <small><i class="bi bi-geo-alt"></i> Perpustakaan UI · 18 Nov</small>
+              </div>
+              <span class="tag tag-found">Ditemukan</span>
+            </div>
+          </div>
+          <div class="float-chip chip-2"><i class="bi bi-shield-check"></i> Diverifikasi sebelum diserahkan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARA KERJA -->
+<section class="section" id="cara-kerja">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-eyebrow">Cara Kerja</div>
+      <h2 class="section-title">Tiga langkah sampai barang kembali</h2>
+      <p class="section-sub">Alurnya sederhana, baik kamu yang kehilangan maupun yang menemukan.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="step-card">
+          <div class="step-num"><i class="bi bi-pencil-square"></i></div>
+          <h5>1. Buat laporan</h5>
+          <p>Isi nama, ciri, lokasi, dan tanggal. Tambahkan foto jika ada.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card">
+          <div class="step-num"><i class="bi bi-cpu"></i></div>
+          <h5>2. Dicocokkan otomatis</h5>
+          <p>Smart Matching membandingkan laporanmu dengan laporan lain dan menampilkan yang paling mirip.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card">
+          <div class="step-num"><i class="bi bi-patch-check"></i></div>
+          <h5>3. Klaim &amp; verifikasi</h5>
+          <p>Pemilik mengajukan klaim dengan bukti, lalu penemu memeriksa sebelum barang diserahkan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FITUR -->
+<section class="section pt-0" id="fitur">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-eyebrow">Fitur</div>
+      <h2 class="section-title">Dibuat untuk kehidupan kampus</h2>
+      <p class="section-sub">Semua yang dibutuhkan untuk mengelola barang hilang dan ditemukan di satu platform.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4"><div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-megaphone"></i></div>
+        <h5>Lapor dengan cepat</h5>
+        <p>Formulir singkat untuk barang hilang maupun ditemukan, lengkap dengan kategori dan foto.</p>
+      </div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-search"></i></div>
+        <h5>Cari &amp; filter</h5>
+        <p>Telusuri berdasarkan kata kunci, kategori, lokasi, tanggal, dan status laporan.</p>
+      </div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-cpu"></i></div>
+        <h5>Smart Matching</h5>
+        <p>Skor kemiripan dari nama, deskripsi, kategori, warna, lokasi, dan tanggal kejadian.</p>
+      </div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+        <h5>Klaim terverifikasi</h5>
+        <p>Ciri khusus barang disimpan sebagai bukti, sehingga barang sampai ke pemilik yang benar.</p>
+      </div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-person-check"></i></div>
+        <h5>Satu akun, dua peran</h5>
+        <p>Satu akun bisa melapor kehilangan sekaligus melaporkan temuan.</p>
+      </div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-kanban"></i></div>
+        <h5>Kelola laporanmu</h5>
+        <p>Ubah, hapus, dan perbarui status laporan dari satu halaman My Reports.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+{% if not current_user.is_authenticated %}
+<section class="section pt-0">
+  <div class="container">
+    <div class="cta-band">
+      <h2>Barangmu mungkin sudah ditemukan.</h2>
+      <p class="mb-4">Daftar sekarang dan biarkan FindIt membantu mencarinya.</p>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg">Buat Akun Gratis</a>
+    </div>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

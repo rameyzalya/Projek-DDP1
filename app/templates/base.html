@@ -3,19 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}FindIt{% endblock %}</title>
+  <title>{% block title %}FindIt – Smart Lost &amp; Found{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
 </head>
 <body>
-  <nav class="navbar navbar-expand-lg bg-primary navbar-dark">
+  <nav class="navbar navbar-expand-lg navbar-findit sticky-top">
     <div class="container">
-      <a class="navbar-brand" href="{{ url_for('main.index') }}">FindIt</a>
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+        <span class="brand-mark"><i class="bi bi-geo-alt-fill"></i></span>
+        <span class="brand-text">Find<span>It</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">Beranda</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}#cara-kerja">Cara Kerja</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}#fitur">Fitur</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          {% if current_user.is_authenticated %}
+            <span class="user-chip">
+              <span class="avatar">{{ current_user.name[0]|upper }}</span>{{ current_user.name }}
+            </span>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+              <button class="btn btn-soft btn-sm" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+            </form>
+          {% else %}
+            <a class="btn btn-soft btn-sm" href="{{ url_for('auth.login') }}">Login</a>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Daftar</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </nav>
-  <main class="container py-4">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="site-footer">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+      <span><strong>FindIt</strong> – One platform to find what's lost and return what's found.</span>
+      <span>© 2026 Proyek DDP1 · Universitas Indonesia</span>
+    </div>
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
