@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Daftar – FindIt{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+  <div class="auth-card">
+    <div class="auth-side">
+      <h2>Bergabung dengan FindIt</h2>
+      <p>Satu akun untuk melaporkan kehilangan sekaligus membantu mengembalikan barang yang ditemukan.</p>
+      <ul class="auth-list">
+        <li><i class="bi bi-lightning-charge"></i> Daftar dalam hitungan detik</li>
+        <li><i class="bi bi-person-check"></i> Satu akun, dua peran</li>
+        <li><i class="bi bi-lock"></i> Password disimpan dalam bentuk hash</li>
+      </ul>
+    </div>
+
+    <div class="auth-form">
+      <h3>Buat akun baru</h3>
+      <p class="sub">Isi data di bawah untuk mulai menggunakan FindIt.</p>
+
+      <form method="post" novalidate>
+        <label class="form-label" for="name">Nama lengkap</label>
+        <div class="field">
+          <i class="bi bi-person"></i>
+          <input class="form-control" id="name" name="name" placeholder="Nama kamu" required autofocus>
+        </div>
+
+        <label class="form-label" for="email">Email</label>
+        <div class="field">
+          <i class="bi bi-envelope"></i>
+          <input class="form-control" type="email" id="email" name="email" placeholder="nama@email.com" required>
+        </div>
+
+        <label class="form-label" for="password">Password</label>
+        <div class="field">
+          <i class="bi bi-lock"></i>
+          <input class="form-control" type="password" id="password" name="password" placeholder="Minimal 8 karakter" minlength="8" required data-strength>
+          <button type="button" class="toggle-pass" data-toggle-password="#password" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button>
+        </div>
+        <div class="strength"><span id="strength-bar"></span></div>
+        <small class="strength-text" id="strength-text">Gunakan kombinasi huruf, angka, dan simbol.</small>
+
+        <label class="form-label" for="confirm_password">Konfirmasi password</label>
+        <div class="field">
+          <i class="bi bi-shield-lock"></i>
+          <input class="form-control" type="password" id="confirm_password" name="confirm_password" placeholder="Ulangi password" required>
+          <button type="button" class="toggle-pass" data-toggle-password="#confirm_password" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button>
+        </div>
+
+        <button class="btn btn-primary btn-lg w-100 mt-2" type="submit">Buat Akun</button>
+      </form>
+
+      <p class="auth-switch">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Login</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
