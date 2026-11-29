@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}My Reports — FindIt{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h2 class="mb-4">My Reports</h2>
+
+    {% if items %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Foto</th><th>Nama</th><th>Tipe</th><th>Lokasi</th>
+            <th>Tanggal</th><th>Status</th><th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>
+              {% if item.photo %}
+              <img src="{{ url_for('static', filename='uploads/' ~ item.photo) }}"
+                   alt="" width="56" class="rounded">
+              {% endif %}
+            </td>
+            <td>{{ item.name }}</td>
+            <td>{{ "Hilang" if item.report_type == "lost" else "Ditemukan" }}</td>
+            <td>{{ item.location }}</td>
+            <td>{{ item.date.strftime("%d %b %Y") }}</td>
+            <td>
+              <form method="post"
+                    action="{{ url_for('reports.update_status', item_id=item.id) }}">
+                <select name="status" class="form-select form-select-sm"
+                        onchange="this.form.submit()">
+                  {% for value, label in status_labels.items() %}
+                  <option value="{{ value }}"
+                          {% if item.status == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+            </td>
+            <td class="d-flex gap-2">
+              <a class="btn btn-soft btn-sm"
+                 href="{{ url_for('reports.view_report', item_id=item.id) }}">Lihat</a>
+              <a class="btn btn-soft btn-sm"
+                 href="{{ url_for('reports.edit_report', item_id=item.id) }}">Ubah</a>
+              <form method="post"
+                    action="{{ url_for('reports.delete_report', item_id=item.id) }}"
+                    onsubmit="return confirm('Hapus laporan ini?')">
+                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>Kamu belum membuat laporan.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
