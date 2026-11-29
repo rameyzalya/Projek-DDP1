@@ -9,7 +9,7 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
-        return redirect(url_for("main.index"))
+        return redirect(url_for("dashboard.index"))
 
     if request.method == "POST":
         name = request.form.get("name", "").strip()
@@ -39,7 +39,7 @@ def register():
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("main.index"))
+        return redirect(url_for("dashboard.index"))
 
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
@@ -52,7 +52,7 @@ def login():
             # hanya terima path internal agar tidak jadi open redirect
             if next_url.startswith("/") and not next_url.startswith("//"):
                 return redirect(next_url)
-            return redirect(url_for("main.index"))
+            return redirect(url_for("dashboard.index"))
 
         flash("Email atau password salah.", "danger")
 

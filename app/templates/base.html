@@ -24,6 +24,9 @@
       <div class="collapse navbar-collapse" id="nav">
         <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
           <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">Beranda</a></li>
+          {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+          {% endif %}
           <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}#cara-kerja">Cara Kerja</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}#fitur">Fitur</a></li>
         </ul>

@@ -1,0 +1,80 @@
+{# Komponen kartu dashboard. Diimpor dengan "with context" agar bisa memakai `has` dan `today`. #}
+
+{% macro item_card(item, size='lg') %}
+{% set icons = {
+  'Elektronik': 'bi-laptop',
+  'Aksesori': 'bi-watch',
+  'Dokumen dan kartu identitas': 'bi-person-vcard',
+  'Alat tulis': 'bi-pencil',
+  'Pakaian dan perlengkapan pribadi': 'bi-bag',
+  'Dompet & tas': 'bi-wallet2',
+  'Pakaian & aksesori': 'bi-bag',
+  'Lainnya': 'bi-box-seam'
+} %}
+{% set is_lost = item.report_type == 'lost' %}
+{% set d = (today - item.date).days %}
+{% set when = 'Hari ini' if d <= 0 else ('Kemarin' if d == 1 else ((d ~ ' hari lalu') if d < 30 else item.date.strftime('%d %b %Y'))) %}
+<article class="fi-card fi-{{ size }}">
+  <div class="fi-photo {{ 'fi-ph-lost' if is_lost else 'fi-ph-found' }}">
+    {% if item.photo %}
+      <img src="{{ url_for('static', filename='uploads/' ~ item.photo) }}" alt="{{ item.name }}" loading="lazy">
+    {% else %}
+      <div class="fi-ph"><i class="bi {{ icons.get(item.category, 'bi-box-seam') }}"></i></div>
+    {% endif %}
+    <span class="fi-badge {{ 'fi-b-lost' if is_lost else 'fi-b-found' }}">{{ 'Hilang' if is_lost else 'Ditemukan' }}</span>
+    {% if item.status == 'claim_pending' %}
+      <span class="fi-state fi-s-pending">Klaim diproses</span>
+    {% elif item.status == 'resolved' %}
+      <span class="fi-state fi-s-done">Selesai</span>
+    {% endif %}
+  </div>
+
+  <div class="fi-body">
+    <div class="fi-top-row">
+      <span class="fi-cat">{{ item.category }}</span>
+      <span class="fi-when"><i class="bi bi-clock"></i> {{ when }}</span>
+    </div>
+    <h3 class="fi-title">{{ item.name }}</h3>
+    {% if size == 'lg' and item.description %}
+      <p class="fi-desc">{{ item.description|replace(' [dummy]', '')|truncate(95) }}</p>
+    {% endif %}
+    <ul class="fi-meta">
+      <li><i class="bi bi-geo-alt"></i>{{ item.location }}</li>
+      {% if item.color %}<li><i class="bi bi-palette"></i>{{ item.color|capitalize }}</li>{% endif %}
+      <li><i class="bi bi-calendar3"></i>{{ item.date.strftime('%d %b %Y') }}</li>
+    </ul>
+  </div>
+
+  <div class="fi-foot">
+    <span class="fi-owner"><span class="fi-avatar">{{ item.owner.name[0]|upper }}</span>{{ item.owner.name.split(' ')[0] }}</span>
+    {% if has.detail %}
+      <span class="fi-link">Lihat detail <i class="bi bi-arrow-right"></i></span>
+      <a href="{{ url_for('items.detail', item_id=item.id) }}" class="stretched-link" aria-label="Lihat {{ item.name }}"></a>
+    {% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+
+{% macro match_card(r) %}
+{% set m = r.match %}
+<div class="fi-match">
+  <div class="fi-match-photo {{ 'fi-ph-found' if m.report_type == 'found' else 'fi-ph-lost' }}">
+    {% if m.photo %}
+      <img src="{{ url_for('static', filename='uploads/' ~ m.photo) }}" alt="{{ m.name }}" loading="lazy">
+    {% else %}
+      <div class="fi-ph"><i class="bi bi-box-seam"></i></div>
+    {% endif %}
+    <span class="fi-match-pill">{{ r.score|round|int }}%</span>
+  </div>
+  <div class="fi-match-info">
+    <div class="fi-match-for">Mirip dengan laporanmu: <strong>{{ r.my_item.name }}</strong></div>
+    <div class="fi-match-title">{{ m.name }}</div>
+    <div class="fi-match-meta"><i class="bi bi-geo-alt"></i> {{ m.location }} · {{ m.date.strftime('%d %b') }}</div>
+    <div class="fi-match-bar"><span style="width: {{ r.score|round|int }}%"></span></div>
+  </div>
+  {% if has.detail %}
+    <a href="{{ url_for('items.detail', item_id=m.id) }}" class="stretched-link" aria-label="Lihat {{ m.name }}"></a>
+  {% endif %}
+</div>
+{% endmacro %}

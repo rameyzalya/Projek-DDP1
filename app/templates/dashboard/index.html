@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% from "dashboard/_cards.html" import item_card, match_card with context %}
+{% block title %}Dashboard – FindIt{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  {% set first = current_user.name.split(' ')[0] %}
+
+  <!-- HEADER -->
+  <div class="fi-top">
+    <div>
+      <h1 class="fi-h1">Halo, {{ first }} 👋</h1>
+      <p class="fi-sub">Cari barangmu yang hilang, atau bantu kembalikan barang yang kamu temukan.</p>
+    </div>
+    {% if has.report %}
+      <a class="btn btn-primary" href="{{ url_for('items.report') }}"><i class="bi bi-plus-circle me-1"></i>Buat Laporan</a>
+    {% else %}
+      <button class="btn btn-primary" disabled title="Fitur laporan segera hadir"><i class="bi bi-plus-circle me-1"></i>Buat Laporan</button>
+    {% endif %}
+  </div>
+
+  <!-- STATISTIK -->
+  <div class="fi-stats">
+    <div class="fi-stat st-lost"><i class="bi bi-search"></i><div><b>{{ stats.lost }}</b><span>Barang hilang</span></div></div>
+    <div class="fi-stat st-found"><i class="bi bi-box-seam"></i><div><b>{{ stats.found }}</b><span>Barang ditemukan</span></div></div>
+    <div class="fi-stat st-mine"><i class="bi bi-folder2-open"></i><div><b>{{ stats.mine }}</b><span>Laporan saya</span></div></div>
+    <div class="fi-stat st-done"><i class="bi bi-patch-check"></i><div><b>{{ stats.resolved }}</b><span>Sudah kembali</span></div></div>
+  </div>
+
+  <!-- REKOMENDASI SMART MATCHING -->
+  <section class="mb-4">
+    <h5 class="fi-h5"><i class="bi bi-stars me-2"></i>Rekomendasi Smart Matching</h5>
+    {% if recommendations %}
+      <div class="row g-3">
+        {% for r in recommendations %}
+          <div class="col-md-6 col-xl-4">{{ match_card(r) }}</div>
+        {% endfor %}
+      </div>
+      <p class="fi-note"><i class="bi bi-info-circle me-1"></i>Skor menunjukkan kemiripan informasi, bukan kepastian kepemilikan.</p>
+    {% else %}
+      <div class="fi-panel">Belum ada kecocokan. Buat laporan agar FindIt bisa mencarikan barang yang mirip.</div>
+    {% endif %}
+  </section>
+
+  <!-- BARANG HILANG (FITUR UTAMA) -->
+  <section id="barang-hilang" class="fi-lost">
+    <div class="fi-lost-head">
+      <div>
+        <span class="fi-eyebrow"><i class="bi bi-lightning-charge-fill"></i> Fitur utama</span>
+        <h2>Barang Hilang <span class="fi-count">{{ lost_total }}</span></h2>
+        <p>Cek apakah barangmu sudah dilaporkan. Gunakan pencarian dan filter untuk mempersempit hasil.</p>
+      </div>
+      {% if has.report %}
+        <a class="btn btn-lost" href="{{ url_for('items.report') }}"><i class="bi bi-megaphone me-1"></i>Lapor Kehilangan</a>
+      {% endif %}
+    </div>
+
+    <form method="get" action="{{ url_for('dashboard.index', _anchor='barang-hilang') }}" class="fi-filter">
+      <div class="fi-search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" value="{{ f.q }}" class="form-control" placeholder="Cari nama, ciri, lokasi, atau warna barang...">
+        <button class="btn btn-primary" type="submit">Cari</button>
+      </div>
+
+      {% if f.kategori %}<input type="hidden" name="kategori" value="{{ f.kategori }}">{% endif %}
+      <div class="fi-pills">
+        {% for p in pills %}
+          <a href="{{ p.url }}" class="fi-pill {{ 'active' if p.active }}">{{ p.name }}</a>
+        {% endfor %}
+      </div>
+
+      <div class="row g-2 mt-1">
+        <div class="col-6 col-md-4 col-lg">
+          <label>Lokasi</label>
+          <select name="lokasi" class="form-select" onchange="this.form.submit()">
+            <option value="">Semua lokasi</option>
+            {% for l in options.lokasi %}<option value="{{ l }}" {{ 'selected' if f.lokasi == l }}>{{ l }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg">
+          <label>Warna</label>
+          <select name="warna" class="form-select" onchange="this.form.submit()">
+            <option value="">Semua warna</option>
+            {% for w in options.warna %}<option value="{{ w }}" {{ 'selected' if f.warna == w }}>{{ w|capitalize }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg">
+          <label>Waktu</label>
+          <select name="waktu" class="form-select" onchange="this.form.submit()">
+            <option value="">Kapan saja</option>
+            {% for k, v in WAKTU.items() %}<option value="{{ k }}" {{ 'selected' if f.waktu == k }}>{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-6 col-lg">
+          <label>Status</label>
+          <select name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">Belum selesai</option>
+            {% for k, v in STATUS.items() %}<option value="{{ k }}" {{ 'selected' if f.status == k }}>{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-lg">
+          <label>Urutkan</label>
+          <select name="urut" class="form-select" onchange="this.form.submit()">
+            {% for k, v in URUTAN.items() %}<option value="{{ k }}" {{ 'selected' if f.urut == k }}>{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      {% if chips %}
+      <div class="fi-chips">
+        <span class="text-secondary small">Filter aktif:</span>
+        {% for c in chips %}
+          <a href="{{ c.url }}" class="fi-chip">{{ c.label }} <i class="bi bi-x-lg"></i></a>
+        {% endfor %}
+        <a href="{{ url_for('dashboard.index', _anchor='barang-hilang') }}" class="fi-reset">Reset semua</a>
+      </div>
+      {% endif %}
+    </form>
+
+    <div class="fi-result-info">
+      Menampilkan <strong>{{ pagination.items|length }}</strong> dari <strong>{{ lost_total }}</strong> laporan barang hilang
+    </div>
+
+    {% if pagination.items %}
+      <div class="row g-4">
+        {% for item in pagination.items %}
+          <div class="col-md-6 col-xl-4">{{ item_card(item, 'lg') }}</div>
+        {% endfor %}
+      </div>
+
+      {% if pagination.pages > 1 %}
+      <nav class="fi-pager" aria-label="Halaman">
+        <ul class="pagination justify-content-center mb-0">
+          <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+            <a class="page-link" href="{{ url_for('dashboard.index', page=pagination.prev_num, _anchor='barang-hilang', **clean) if pagination.has_prev else '#' }}">&lsaquo;</a>
+          </li>
+          {% for p in pagination.iter_pages() %}
+            {% if p %}
+              <li class="page-item {{ 'active' if p == pagination.page }}">
+                <a class="page-link" href="{{ url_for('dashboard.index', page=p, _anchor='barang-hilang', **clean) }}">{{ p }}</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+            {% endif %}
+          {% endfor %}
+          <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+            <a class="page-link" href="{{ url_for('dashboard.index', page=pagination.next_num, _anchor='barang-hilang', **clean) if pagination.has_next else '#' }}">&rsaquo;</a>
+          </li>
+        </ul>
+      </nav>
+      {% endif %}
+    {% else %}
+      <div class="fi-empty">
+        <i class="bi bi-search"></i>
+        <h5>Tidak ada laporan yang cocok</h5>
+        <p>Coba ubah kata kunci atau hapus beberapa filter.</p>
+        <a href="{{ url_for('dashboard.index', _anchor='barang-hilang') }}" class="btn btn-soft btn-sm">Reset filter</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- BARANG DITEMUKAN -->
+  <section class="mb-5">
+    <div class="fi-sec-head">
+      <div>
+        <h4>Barang Ditemukan</h4>
+        <p>Barang yang sudah ditemukan orang lain. Mungkin milikmu?{% if chips %} Mengikuti pencarian di atas.{% endif %}</p>
+      </div>
+      {% if has.browse %}<a href="{{ url_for('items.browse') }}">Lihat semua</a>{% endif %}
+    </div>
+    {% if found %}
+      <div class="row g-3">
+        {% for item in found %}
+          <div class="col-6 col-lg-3">{{ item_card(item, 'sm') }}</div>
+        {% endfor %}
+      </div>
+      {% if found_total > found|length %}
+        <p class="fi-note mt-3">dan {{ found_total - found|length }} laporan temuan lainnya.</p>
+      {% endif %}
+    {% else %}
+      <div class="fi-panel">Belum ada laporan barang ditemukan{% if chips %} yang cocok dengan pencarianmu{% endif %}.</div>
+    {% endif %}
+  </section>
+
+  <!-- LAPORAN SAYA -->
+  {% if my_items %}
+  <section class="mb-4">
+    <div class="fi-sec-head">
+      <div><h4>Laporan saya</h4><p>Laporan terakhir yang kamu buat.</p></div>
+      {% if has.my_reports %}<a href="{{ url_for('reports.my_reports') }}">Kelola semua</a>{% endif %}
+    </div>
+    <div class="row g-3">
+      {% for item in my_items %}
+        <div class="col-6 col-lg-3">{{ item_card(item, 'sm') }}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
