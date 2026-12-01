@@ -1,57 +1,39 @@
-import os
-import re
-import uuid
-from datetime import datetime, date
+from datetime import date
 
 from flask import (Blueprint, render_template, request, redirect,
-                   url_for, flash, current_app)
+                   url_for, flash, abort)
 from flask_login import login_required, current_user
 
 from app import db
 from app.models import Item
+from app.services import claim_flow
+from app.services.item_form import (
+    CATEGORIES, STATUS_LABELS, read_form, validate,
+    has_file, save_photo, delete_photo,
+)
 
 items_bp = Blueprint("items", __name__)
 
-CATEGORIES = ["Elektronik", "Dompet & Kartu", "Kunci", "Tas", "Pakaian",
-              "Dokumen", "Aksesori", "Lainnya"]
-ALLOWED_EXT = {"jpg", "jpeg", "png", "webp"}
-CONTACT_TYPES = ("whatsapp", "instagram")
+
+def _get_own_item(item_id):
+    """Ambil item; 404 bila tidak ada, 403 bila bukan milik pengguna."""
+    item = Item.query.get_or_404(item_id)
+    if item.user_id != current_user.id:
+        abort(403)
+    return item
 
 
-def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXT
+def _form_from_item(item):
+    return {
+        "report_type": item.report_type, "name": item.name,
+        "category": item.category, "description": item.description,
+        "color": item.color or "", "location": item.location,
+        "date": item.date.isoformat(), "contact_type": item.contact_type,
+        "contact": item.contact,
+    }
 
 
-def save_photo(file):
-    """Simpan foto dengan nama acak (uuid), kembalikan nama file."""
-    ext = file.filename.rsplit(".", 1)[1].lower()
-    filename = f"{uuid.uuid4().hex}.{ext}"
-    folder = current_app.config["UPLOAD_FOLDER"]
-    os.makedirs(folder, exist_ok=True)
-    file.save(os.path.join(folder, filename))
-    return filename
-
-
-def clean_contact(contact_type, raw):
-    """Validasi kontak. Return (nilai_bersih, pesan_error)."""
-    raw = raw.strip()
-    if not raw:
-        return "", "Kontak wajib diisi."
-    if contact_type == "whatsapp":
-        digits = re.sub(r"[\s\-().]", "", raw)
-        if digits.startswith("+62"):
-            digits = "0" + digits[3:]
-        elif digits.startswith("62"):
-            digits = "0" + digits[2:]
-        if not re.fullmatch(r"08\d{8,12}", digits):
-            return "", "Nomor WhatsApp tidak valid (contoh: 081234567890)."
-        return digits, None
-    username = raw.lstrip("@")
-    if not re.fullmatch(r"[A-Za-z0-9._]{1,30}", username):
-        return "", "Username Instagram tidak valid (huruf, angka, titik, garis bawah)."
-    return username, None
-
-
+# ---------------------------------------------------------------- CREATE
 @items_bp.route("/report", methods=["GET", "POST"])
 @login_required
 def report():
@@ -63,77 +45,110 @@ def report():
     }
 
     if request.method == "POST":
-        form = {k: request.form.get(k, "").strip() for k in
-                ("report_type", "name", "category", "description", "color",
-                 "location", "date", "contact_type", "contact")}
-        errors = []
-
-        if form["report_type"] not in ("lost", "found"):
-            errors.append("Pilih jenis laporan (hilang atau ditemukan).")
-        if not form["name"]:
-            errors.append("Nama barang wajib diisi.")
-        elif len(form["name"]) > 150:
-            errors.append("Nama barang maksimal 150 karakter.")
-        if form["category"] not in CATEGORIES:
-            errors.append("Pilih kategori yang valid.")
-        if not form["description"]:
-            errors.append("Deskripsi wajib diisi.")
-        if not form["location"]:
-            errors.append("Lokasi wajib diisi.")
-        elif len(form["location"]) > 150:
-            errors.append("Lokasi maksimal 150 karakter.")
-        if len(form["color"]) > 50:
-            errors.append("Warna maksimal 50 karakter.")
-
-        parsed_date = None
-        try:
-            parsed_date = datetime.strptime(form["date"], "%Y-%m-%d").date()
-            if parsed_date > date.today():
-                errors.append("Tanggal tidak boleh di masa depan.")
-        except ValueError:
-            errors.append("Format tanggal tidak valid.")
-
-        contact_value = ""
-        if form["contact_type"] not in CONTACT_TYPES:
-            errors.append("Pilih jenis kontak (WhatsApp atau Instagram).")
-        else:
-            contact_value, contact_err = clean_contact(form["contact_type"], form["contact"])
-            if contact_err:
-                errors.append(contact_err)
-
+        form = read_form(request.form)
         photo = request.files.get("photo")
-        has_photo = photo is not None and photo.filename != ""
-        if has_photo and not allowed_file(photo.filename):
-            errors.append("Foto harus berformat JPG, PNG, atau WEBP.")
+        data, errors = validate(form, photo)
+        if form["report_type"] not in ("lost", "found"):
+            errors.insert(0, "Pilih jenis laporan (hilang atau ditemukan).")
 
-        if errors:
-            for e in errors:
-                flash(e, "danger")
-            return render_template("items/report.html", categories=CATEGORIES,
-                                   form=form, today=today)
+        if not errors:
+            item = Item(
+                user_id=current_user.id,
+                report_type=form["report_type"],
+                status="active",
+                photo=save_photo(photo) if has_file(photo) else None,
+                **data,
+            )
+            db.session.add(item)
+            db.session.commit()
+            flash("Laporan berhasil dibuat!", "success")
+            return redirect(url_for("dashboard.index"))
 
-        item = Item(
-            user_id=current_user.id,
-            report_type=form["report_type"],
-            name=form["name"],
-            category=form["category"],
-            description=form["description"],
-            color=form["color"].lower() or None,
-            location=form["location"],
-            date=parsed_date,
-            photo=save_photo(photo) if has_photo else None,
-            contact_type=form["contact_type"],
-            contact=contact_value,
-            status="active",
-        )
-        db.session.add(item)
-        db.session.commit()
-
-        flash("Laporan berhasil dibuat!", "success")
-        return redirect(url_for("dashboard.index"))
+        for e in errors:
+            flash(e, "danger")
 
     return render_template("items/report.html", categories=CATEGORIES,
                            form=form, today=today)
+
+
+# ---------------------------------------------------------------- READ
+@items_bp.route("/items/<int:item_id>")
+@login_required
+def detail(item_id):
+    item = Item.query.get_or_404(item_id)
+    is_owner = item.user_id == current_user.id
+
+    ctx = {"my_claim": None, "can_claim": False, "claim_reason": None,
+           "can_reopen": False}
+    if is_owner:
+        ctx["can_reopen"] = claim_flow.can_reopen(item)
+    elif item.report_type == "found":
+        ctx["my_claim"] = claim_flow.my_claim(item, current_user)
+        ctx["can_claim"], ctx["claim_reason"] = claim_flow.can_claim(item, current_user)
+
+    return render_template("items/detail.html", item=item, is_owner=is_owner,
+                           STATUS_LABELS=STATUS_LABELS, **ctx)
+
+
+# ---------------------------------------------------------------- UPDATE
+@items_bp.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit(item_id):
+    item = _get_own_item(item_id)
+
+    # Dicek di GET dan POST: klaim bisa masuk saat form sedang terbuka.
+    if item.status != "active":
+        flash("Laporan hanya bisa diedit saat berstatus 'Masih dicari' dan tanpa "
+              "klaim aktif. Jika sudah selesai, buka kembali laporannya dulu.",
+              "warning")
+        return redirect(url_for("items.detail", item_id=item.id))
+
+    form = _form_from_item(item)
+
+    if request.method == "POST":
+        form = read_form(request.form)
+        photo = request.files.get("photo")
+        data, errors = validate(form, photo)
+
+        if not errors:
+            for key, value in data.items():   # hanya field hasil validasi
+                setattr(item, key, value)
+
+            old_photo = None
+            if has_file(photo):
+                old_photo, item.photo = item.photo, save_photo(photo)
+            elif request.form.get("remove_photo"):
+                old_photo, item.photo = item.photo, None
+
+            db.session.commit()
+            delete_photo(old_photo)  # hapus file lama setelah commit sukses
+            flash("Laporan berhasil diperbarui.", "success")
+            return redirect(url_for("items.detail", item_id=item.id))
+
+        for e in errors:
+            flash(e, "danger")
+
+    return render_template("items/edit.html", item=item, form=form,
+                           categories=CATEGORIES,
+                           today=date.today().isoformat())
+
+
+# ---------------------------------------------------------------- DELETE
+@items_bp.route("/items/<int:item_id>/delete", methods=["POST"])
+@login_required
+def delete(item_id):
+    item = _get_own_item(item_id)
+    if item.status == "claim_pending":
+        flash("Laporan tidak bisa dihapus selama ada klaim aktif. "
+              "Putuskan klaimnya dulu.", "warning")
+        return redirect(url_for("items.detail", item_id=item.id))
+
+    photo = item.photo
+    db.session.delete(item)       # klaim ikut terhapus (cascade)
+    db.session.commit()
+    delete_photo(photo)
+    flash("Laporan dihapus.", "info")
+    return redirect(url_for("dashboard.index"))
 
 
 @items_bp.app_errorhandler(413)
