@@ -37,15 +37,16 @@ def _read_filters():
     waktu = a.get("waktu", "")
     status = a.get("status", "")
     urut = a.get("urut", "terbaru")
+
     return {
-        "q": a.get("q", "").strip()[:60],
-        "kategori": a.get("kategori", "").strip(),
-        "lokasi": a.get("lokasi", "").strip(),
-        "warna": a.get("warna", "").strip().lower(),
-        "waktu": waktu if waktu in WAKTU else "",
-        "status": status if status in STATUS else "",
-        "urut": urut if urut in URUTAN else "terbaru",
-    }
+            "q": a.get("q", "").strip()[:60],
+            "kategori": a.get("kategori", "").strip(),
+            "lokasi": a.get("lokasi", "").strip(),
+            "warna": a.get("warna", "").strip().lower(),
+            "waktu": waktu if waktu in WAKTU else "",
+            "status": status if status in STATUS else "",
+            "urut": urut if urut in URUTAN else "terbaru",
+        }
 
 
 def _options(column, lower=False):
