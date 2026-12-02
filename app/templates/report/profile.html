@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Profile — FindIt{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 560px;">
+    <h2 class="mb-4">Profile</h2>
+    <p><strong>Nama:</strong> {{ current_user.name }}</p>
+    <p><strong>Email:</strong> {{ current_user.email }}</p>
+    <p><strong>Jumlah laporan:</strong> {{ report_count }}</p>
+
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <button type="submit" class="btn btn-soft">Logout</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
