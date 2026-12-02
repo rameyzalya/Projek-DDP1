@@ -29,6 +29,8 @@ class Item(db.Model):
     location = db.Column(db.String(150), nullable=False)
     date = db.Column(db.Date, nullable=False)
     photo = db.Column(db.String(255))
+    contact_type = db.Column(db.String(20), nullable=False, default="whatsapp")  # whatsapp / instagram
+    contact = db.Column (db.String(100), nullable=False, default="")
     status = db.Column(db.String(20), default="active")  # active / claim_pending / resolved
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
