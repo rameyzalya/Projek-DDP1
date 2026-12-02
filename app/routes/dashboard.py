@@ -25,7 +25,7 @@ URUTAN = {"terbaru": "Terbaru", "terlama": "Terlama", "nama": "Nama A-Z"}
 
 
 def _read_filters():
-        """Baca dan validasi parameter filter dari URL (request.args).
+    """Baca dan validasi parameter filter dari URL (request.args).
 
     Nilai yang tidak valid (mis. waktu atau status di luar pilihan) diganti
     string kosong, dan urutan yang tidak valid kembali ke 'terbaru'.
