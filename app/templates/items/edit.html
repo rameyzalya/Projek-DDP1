@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Edit Laporan – FindIt{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 760px;">
+  <h2 class="fw-bold mb-1">Edit Laporan</h2>
+  <p class="text-muted mb-4">
+    {{ 'Barang Hilang' if item.report_type == 'lost' else 'Barang Ditemukan' }}
+    · jenis laporan tidak dapat diubah.
+  </p>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% include "items/_form_fields.html" %}
+
+    <div class="d-flex gap-2">
+      <a class="btn btn-soft btn-lg flex-fill" href="{{ url_for('items.detail', item_id=item.id) }}">Batal</a>
+      <button class="btn btn-primary btn-lg flex-fill" type="submit">Simpan Perubahan</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

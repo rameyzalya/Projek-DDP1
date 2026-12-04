@@ -1,0 +1,222 @@
+
+{% extends "base.html" %}
+{% block title %}{{ item.name }} – FindIt{% endblock %}
+
+{% block content %}
+{% set is_lost = item.report_type == 'lost' %}
+{% set claim_badge = {
+    'pending': ('warning', 'Menunggu'),
+    'approved': ('success', 'Disetujui'),
+    'rejected': ('danger', 'Ditolak'),
+    'cancelled': ('secondary', 'Dibatalkan')
+} %}
+{% set status_labels = STATUS_LABELS|default({}) %}
+
+{% macro contact_btn(ctype, value) %}
+    {% if value %}
+        {% if ctype == 'whatsapp' %}
+            {% set number = value|string|replace(' ', '')|replace('-', '')|replace('+', '')|replace('(', '')|replace(')', '') %}
+            {% if number.startswith('0') %}
+                {% set number = '62' ~ number[1:] %}
+            {% elif not number.startswith('62') %}
+                {% set number = '62' ~ number %}
+            {% endif %}
+            <a class="btn btn-success btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ number }}">
+                <i class="bi bi-whatsapp me-1"></i>{{ value }}
+            </a>
+        {% elif ctype == 'instagram' %}
+            {% set username = value|string|replace('@', '') %}
+            <a class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener noreferrer" href="https://instagram.com/{{ username }}">
+                <i class="bi bi-instagram me-1"></i>@{{ username }}
+            </a>
+        {% endif %}
+    {% endif %}
+{% endmacro %}
+
+<div class="container py-4" style="max-width: 920px;">
+    <a href="{{ url_for('dashboard.index') }}" class="text-decoration-none small">
+        <i class="bi bi-arrow-left me-1"></i>Kembali ke dashboard
+    </a>
+
+    <div class="row g-4 mt-1">
+        <!-- FOTO BARANG -->
+        <div class="col-md-5">
+            {% if item.photo %}
+                <img src="{{ url_for('static', filename='uploads/' ~ item.photo) }}" alt="{{ item.name }}" class="img-fluid rounded-4 w-100" style="object-fit: cover; max-height: 420px;">
+            {% else %}
+                <div class="rounded-4 bg-body-secondary d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <i class="bi bi-box-seam text-secondary" style="font-size: 4rem;"></i>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- INFORMASI BARANG -->
+        <div class="col-md-7">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge {{ 'text-bg-danger' if is_lost else 'text-bg-success' }}">
+                    {{ 'Hilang' if is_lost else 'Ditemukan' }}
+                </span>
+                <span class="badge text-bg-secondary">{{ status_labels.get(item.status, item.status) }}</span>
+                <span class="badge text-bg-light border">{{ item.category }}</span>
+            </div>
+
+            <h1 class="h3 fw-bold">{{ item.name }}</h1>
+
+            <ul class="list-unstyled text-secondary my-3">
+                <li class="mb-1"><i class="bi bi-geo-alt me-2"></i>{{ item.location }}</li>
+                <li class="mb-1"><i class="bi bi-calendar3 me-2"></i>{{ item.date.strftime('%d %b %Y') if item.date else '-' }}</li>
+                {% if item.color %}
+                    <li class="mb-1"><i class="bi bi-palette me-2"></i>{{ item.color|capitalize }}</li>
+                {% endif %}
+                <li><i class="bi bi-person me-2"></i>Dilaporkan oleh {{ item.owner.name }}</li>
+            </ul>
+
+            <h2 class="h6 fw-semibold">Deskripsi</h2>
+            <p style="white-space: pre-line;">{{ item.description }}</p>
+            <hr>
+
+            <!-- AKSI PEMILIK -->
+            {% if is_owner %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% if item.status == 'active' %}
+                        <a href="{{ url_for('items.edit', item_id=item.id) }}" class="btn btn-primary">
+                            <i class="bi bi-pencil me-1"></i>Edit
+                        </a>
+                    {% endif %}
+
+                    {% if item.status != 'resolved' %}
+                        {% set confirm_message = 'Tandai barangmu sudah ditemukan?' if is_lost else 'Tandai barang sudah diserahkan? Klaim yang belum diputuskan akan ditolak otomatis.' %}
+                        <form method="post" action="{{ url_for('claims.resolve_item', item_id=item.id) }}" data-confirm="{{ confirm_message }}" onsubmit="return confirm(this.dataset.confirm);">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-patch-check me-1"></i>
+                                {{ 'Barang saya sudah ditemukan' if is_lost else 'Sudah diserahkan' }}
+                            </button>
+                        </form>
+                    {% elif can_reopen %}
+                        <form method="post" action="{{ url_for('claims.reopen_item', item_id=item.id) }}">
+                            <button type="submit" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>Buka kembali
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    {% if item.status != 'claim_pending' %}
+                        <form method="post" action="{{ url_for('items.delete', item_id=item.id) }}" data-confirm="Hapus laporan ini? Tindakan ini tidak dapat dibatalkan." onsubmit="return confirm(this.dataset.confirm);">
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-trash me-1"></i>Hapus
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                {% if item.status == 'claim_pending' %}
+                    <p class="small text-secondary mt-2 mb-0">Edit dan hapus dikunci selama ada klaim aktif, agar data tidak berubah saat verifikasi.</p>
+                {% elif item.status == 'resolved' and can_reopen %}
+                    <p class="small text-secondary mt-2 mb-0">Ingin mengedit? Buka kembali laporan terlebih dulu.</p>
+                {% endif %}
+
+            <!-- PENGUNJUNG: BARANG HILANG -->
+            {% elif is_lost %}
+                {% if item.status != 'resolved' %}
+                    <h2 class="h6 fw-semibold">Kamu menemukan barang ini?</h2>
+                    {% if item.contact %}
+                        {{ contact_btn(item.contact_type, item.contact) }}
+                    {% else %}
+                        <p class="small text-secondary">Informasi kontak belum tersedia.</p>
+                    {% endif %}
+                    <p class="small text-secondary mt-2 mb-0">Minta pemilik menyebutkan ciri barang sebelum diserahkan.</p>
+                {% else %}
+                    <div class="alert alert-secondary mb-0">Barang ini sudah ditemukan oleh pemiliknya.</div>
+                {% endif %}
+
+            <!-- PENGUNJUNG: BARANG DITEMUKAN -->
+            {% else %}
+                {% if my_claim and my_claim.status == 'pending' %}
+                    <div class="alert alert-warning">
+                        <strong>Klaimmu sedang diverifikasi.</strong> Kontak penemu akan terbuka setelah klaim disetujui.
+                    </div>
+                    <form method="post" action="{{ url_for('claims.cancel', claim_id=my_claim.id) }}" data-confirm="Batalkan klaim ini?" onsubmit="return confirm(this.dataset.confirm);">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Batalkan klaim</button>
+                    </form>
+
+                {% elif my_claim and my_claim.status == 'approved' %}
+                    <div class="alert alert-success">
+                        <strong>Klaimmu disetujui.</strong> Hubungi penemu untuk mengambil barangmu:
+                        <div class="mt-2">{{ contact_btn(item.contact_type, item.contact) }}</div>
+                    </div>
+                    {% if item.status != 'resolved' %}
+                        <form method="post" action="{{ url_for('claims.cancel', claim_id=my_claim.id) }}" data-confirm="Batalkan klaim ini?" onsubmit="return confirm(this.dataset.confirm);">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Batalkan klaim</button>
+                        </form>
+                    {% endif %}
+
+                {% elif item.status == 'resolved' %}
+                    <div class="alert alert-secondary mb-0">Barang ini sudah dikembalikan kepada pemiliknya.</div>
+
+                {% else %}
+                    {% if my_claim and my_claim.status == 'rejected' %}
+                        <div class="alert alert-danger">Klaim sebelumnya ditolak oleh penemu.</div>
+                    {% endif %}
+
+                    {% if can_claim %}
+                        <a href="{{ url_for('claims.new', item_id=item.id) }}" class="btn btn-primary">
+                            <i class="bi bi-hand-index-thumb me-1"></i>Ini barang saya
+                        </a>
+                        <p class="small text-secondary mt-2 mb-0">Kamu perlu menyebutkan ciri khusus barang sebagai bukti kepemilikan.</p>
+                    {% elif claim_reason %}
+                        <p class="text-secondary mb-0">{{ claim_reason }}</p>
+                    {% endif %}
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- PANEL KLAIM MASUK -->
+    {% if is_owner and not is_lost %}
+        <section class="bg-white border rounded-4 p-4 mt-4">
+            <h2 class="h5 fw-bold mb-3">
+                Klaim masuk <span class="badge text-bg-secondary">{{ item.claims|length }}</span>
+            </h2>
+
+            {% if not item.claims %}
+                <p class="text-secondary mb-0">Belum ada yang mengklaim barang ini.</p>
+            {% endif %}
+
+            {% for c in item.claims %}
+                <div class="border rounded-3 p-3 {{ 'mb-3' if not loop.last }}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <strong>{{ c.claimant.name }}</strong>
+                            <span class="text-secondary small ms-1">· {{ c.created_at.strftime('%d %b %Y') if c.created_at else '-' }}</span>
+                        </div>
+                        {% set badge_info = claim_badge.get(c.status, ('secondary', c.status)) %}
+                        <span class="badge text-bg-{{ badge_info[0] }}">{{ badge_info[1] }}</span>
+                    </div>
+
+                    <div class="small text-secondary fw-semibold">Bukti dari pengklaim</div>
+                    <p class="mb-2" style="white-space: pre-line;">{{ c.proof }}</p>
+
+                    {% if c.status in ('pending', 'approved') and c.contact %}
+                        <div class="mb-2">{{ contact_btn(c.contact_type, c.contact) }}</div>
+                    {% endif %}
+
+                    {% if c.status == 'pending' %}
+                        <div class="d-flex gap-2">
+                            <form method="post" action="{{ url_for('claims.approve', claim_id=c.id) }}" data-confirm="Setujui klaim ini? Klaim lain yang menunggu akan ditolak otomatis." onsubmit="return confirm(this.dataset.confirm);">
+                                <button class="btn btn-success btn-sm" type="submit">
+                                    <i class="bi bi-check-lg me-1"></i>Setujui
+                                </button>
+                            </form>
+                            <form method="post" action="{{ url_for('claims.reject', claim_id=c.id) }}" data-confirm="Tolak klaim ini?" onsubmit="return confirm(this.dataset.confirm);">
+                                <button class="btn btn-outline-danger btn-sm" type="submit">
+                                    <i class="bi bi-x-lg me-1"></i>Tolak
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+</div>
+{% endblock %}
