@@ -1,0 +1,88 @@
+{# Field form bersama untuk report & edit. Butuh: form, categories, today. Opsional: item. #}
+<div class="mb-3">
+  <label class="form-label" for="name">Nama barang</label>
+  <input class="form-control" id="name" name="name" maxlength="150"
+         value="{{ form.get('name', '') }}" placeholder="Contoh: Dompet kulit hitam" required>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-3">
+    <label class="form-label" for="category">Kategori</label>
+    <select class="form-select" id="category" name="category" required>
+      <option value="">Pilih kategori</option>
+      {% for c in categories %}
+      <option value="{{ c }}" {% if form.get('category') == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-6 mb-3">
+    <label class="form-label" for="color">Warna <span class="text-muted">(opsional)</span></label>
+    <input class="form-control" id="color" name="color" maxlength="50"
+           value="{{ form.get('color', '') }}" placeholder="Contoh: hitam">
+  </div>
+</div>
+
+<div class="mb-3">
+  <label class="form-label" for="description">Deskripsi</label>
+  <textarea class="form-control" id="description" name="description" rows="4"
+            placeholder="Ciri khusus, merek, isi, kondisi, dll." required>{{ form.get('description', '') }}</textarea>
+    <div class="form-text">
+    Untuk barang <strong>ditemukan</strong>, sisakan 1–2 ciri khusus (isi dompet, goresan, stiker)
+    dan jangan ditulis. Ciri itu dipakai untuk memverifikasi pemilik asli.
+    </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-3">
+    <label class="form-label" for="location">Lokasi</label>
+    <input class="form-control" id="location" name="location" maxlength="150"
+           value="{{ form.get('location', '') }}" placeholder="Contoh: Perpustakaan UI" required>
+  </div>
+  <div class="col-md-6 mb-3">
+    <label class="form-label" for="date">Waktu (tanggal kejadian)</label>
+    <input class="form-control" type="date" id="date" name="date" max="{{ today }}"
+           value="{{ form.get('date') or today }}" required>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-4 mb-3">
+    <label class="form-label" for="contact_type">Jenis kontak</label>
+    <select class="form-select" id="contact_type" name="contact_type">
+      <option value="whatsapp" {% if form.get('contact_type') == 'whatsapp' %}selected{% endif %}>WhatsApp</option>
+      <option value="instagram" {% if form.get('contact_type') == 'instagram' %}selected{% endif %}>Instagram</option>
+    </select>
+  </div>
+  <div class="col-md-8 mb-3">
+    <label class="form-label" for="contact">Kontak</label>
+    <input class="form-control" id="contact" name="contact" maxlength="100"
+           value="{{ form.get('contact', '') }}" required>
+  </div>
+</div>
+
+<div class="mb-4">
+  <label class="form-label" for="photo">Foto <span class="text-muted">(opsional, maks 5 MB)</span></label>
+  {% if item is defined and item.photo %}
+  <div class="d-flex align-items-center gap-3 mb-2">
+    <img src="{{ url_for('static', filename='uploads/' ~ item.photo) }}" alt="Foto saat ini"
+         class="rounded" style="height: 80px;">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="remove_photo" id="remove_photo">
+      <label class="form-check-label" for="remove_photo">Hapus foto ini</label>
+    </div>
+  </div>
+  {% endif %}
+  <input class="form-control" type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp">
+</div>
+
+<script>
+  (function () {
+    var type = document.getElementById("contact_type");
+    var input = document.getElementById("contact");
+    function update() {
+      input.placeholder = type.value === "whatsapp" ? "081234567890" : "@username";
+    }
+    type.addEventListener("change", update);
+    update();
+  })();
+</script>
