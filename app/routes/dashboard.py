@@ -84,7 +84,7 @@ def _apply_filters(query, f):
 def _get_recommendations(user_id):
     """Rekomendasi Smart Matching. Kosong bila fungsinya belum ada atau error."""
     try:
-        from app.services.matching import get_recommendations_for_user
+        from app.services import get_recommendations_for_user
     except ImportError:
         return []
     try:
