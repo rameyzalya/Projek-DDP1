@@ -29,7 +29,7 @@ def my_reports():
         .all()
     )
 
-    return render_template("reports/my_reports.html", items=items, status_labels=STATUS_LABELS)
+    return render_template("report/my_reports.html", items=items, status_labels=STATUS_LABELS)
 
 @reports_bp.route("/reports/<int:item_id>/edit", methods=["GET", "POST"])
 @login_required
@@ -60,7 +60,7 @@ def edit_report(item_id):
             db.session.commit()
             flash("Report updated successfully.", "success")
             return redirect(url_for("reports.my_reports"))
-    return render_template("reports/edit_report.html", item=item)
+    return render_template("report/edit_report.html", item=item)
 
 @reports_bp.route("/reports/<int:item_id>/delete", methods=["POST"])
 @login_required
@@ -97,4 +97,4 @@ def update_status(item_id):
 @login_required
 def profile():
     reports_count = Item.query.filter_by(user_id=current_user.id).count()
-    return render_template("reports/profile.html", reports_count=reports_count)
+    return render_template("report/profile.html", reports_count=reports_count)
