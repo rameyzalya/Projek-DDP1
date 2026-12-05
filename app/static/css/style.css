@@ -595,3 +595,22 @@ main { flex: 1; }
   .fi-stats { grid-template-columns: repeat(2, 1fr); }
   .fi-lost { padding: 1.1rem; border-radius: 22px; }
 }
+
+/* ========== Profile ========== */
+.profile-card { display:flex; align-items:center; gap:20px; flex-wrap:wrap; padding:24px; background:#fff; border-radius:var(--radius, 18px); box-shadow:0 8px 24px -12px rgba(15,23,42,.15); }
+.profile-avatar { width:72px; height:72px; border-radius:50%; background:var(--primary, #4f46e5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:700; }
+.profile-info { flex:1; min-width:200px; }
+.profile-info h2 { margin:0; }
+.profile-info p { margin:4px 0 0; color:var(--muted, #64748b); }
+.profile-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px; }
+.profile-stat { padding:18px; background:#fff; border-radius:var(--radius, 18px); box-shadow:0 8px 24px -12px rgba(15,23,42,.15); }
+.profile-stat-num { font-size:28px; font-weight:700; color:var(--primary, #4f46e5); }
+.profile-stat-label { color:var(--muted, #64748b); font-size:14px; }
+.profile-actions { display:flex; gap:12px; flex-wrap:wrap; }
+.profile-list { background:#fff; border-radius:var(--radius, 18px); box-shadow:0 8px 24px -12px rgba(15,23,42,.15); overflow:hidden; }
+.profile-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid #eef0f4; }
+.profile-row:last-child { border-bottom:0; }
+.profile-row a { text-decoration:none; color:inherit; }
+.profile-row-meta { color:var(--muted, #64748b); font-size:13px; }
+.profile-badge { font-size:12px; padding:4px 10px; border-radius:999px; background:#eef2ff; color:var(--primary-dark, #4338ca); white-space:nowrap; }
+.profile-empty { color:var(--muted, #64748b); }

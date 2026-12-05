@@ -10,7 +10,7 @@ reports_bp = Blueprint("reports", __name__)
 STATUS_LABELS = {
     "active": "Active",
     "claim_pending": "Claim Pending",
-    "revolved": "Resolved",
+    "resolved": "Resolved",
 }
 
 def get_own_item(item_id):
@@ -19,6 +19,13 @@ def get_own_item(item_id):
     if item.user_id != current_user.id:
         abort(403)
     return item
+
+@reports_bp.route("/reports/<int:item_id>")
+@login_required
+def view_report(item_id):
+    item = get_own_item(item_id)
+    return render_template("report/view_report.html",
+                           item=item, status_labels=STATUS_LABELS)
 
 @reports_bp.route("/reports")
 @login_required
@@ -29,7 +36,7 @@ def my_reports():
         .all()
     )
 
-    return render_template("report/my_reports.html", items=items, status_labels=STATUS_LABELS)
+    return render_template("reports/my_reports.html", items=items, status_labels=STATUS_LABELS)
 
 @reports_bp.route("/reports/<int:item_id>/edit", methods=["GET", "POST"])
 @login_required
@@ -113,5 +120,5 @@ def profile():
         "my_reports": "reports.my_reports" in views,
     }
 
-    return render_template("report/profile.html",
+    return render_template("reports/profile.html",
                            stats=stats, recent=recent, has=has)

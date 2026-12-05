@@ -34,6 +34,30 @@ class Item(db.Model):
     status = db.Column(db.String(20), default="active")  # active / claim_pending / resolved
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+class Claim(db.Model):
+    """Pengajuan klaim kepemilikan atas laporan barang ditemukan."""
+    __tablename__ = "claims"
+
+    id = db.Column(db.Integer, primary_key=True)
+    item_id = db.Column(db.Integer, db.ForeignKey(f"{Item.__tablename__}.id"),
+                        nullable=False, index=True)
+    claimant_id = db.Column(db.Integer, db.ForeignKey(f"{User.__tablename__}.id"),
+                            nullable=False, index=True)
+    proof = db.Column(db.Text, nullable=False)
+    contact_type = db.Column(db.String(20), nullable=False)
+    contact = db.Column(db.String(100), nullable=False)
+    # pending | approved | rejected | cancelled
+    status = db.Column(db.String(20), nullable=False, default="pending")
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    decided_at = db.Column(db.DateTime)
+
+    item = db.relationship(
+        "Item",
+        backref=db.backref("claims", cascade="all, delete-orphan",
+                           order_by="Claim.created_at.desc()"),
+    )
+    claimant = db.relationship("User")
+
 
 @login_manager.user_loader
 def load_user(user_id):

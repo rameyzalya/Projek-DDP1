@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Klaim Barang – FindIt{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 640px;">
+  <a href="{{ url_for('items.detail', item_id=item.id) }}" class="text-decoration-none small">
+    <i class="bi bi-arrow-left me-1"></i>Kembali ke detail
+  </a>
+
+  <h2 class="fw-bold mt-3 mb-1">Klaim barang</h2>
+  <p class="text-muted">Buktikan bahwa ini barangmu. Penemu akan memeriksa jawabanmu.</p>
+
+  <div class="bg-white border rounded-4 p-3 mb-4">
+    <strong>{{ item.name }}</strong>
+    <div class="small text-secondary mt-1">
+      <i class="bi bi-geo-alt me-1"></i>{{ item.location }} ·
+      <i class="bi bi-calendar3 ms-1 me-1"></i>{{ item.date.strftime('%d %b %Y') }}
+    </div>
+  </div>
+
+  <form method="post" novalidate>
+    <div class="mb-3">
+      <label class="form-label" for="proof">Bukti kepemilikan</label>
+      <textarea class="form-control" id="proof" name="proof" rows="5"
+                minlength="{{ min_proof }}" maxlength="{{ max_proof }}" required
+                placeholder="Sebutkan ciri yang hanya diketahui pemilik: isi, merek, goresan, stiker, wallpaper, dll.">{{ form.proof }}</textarea>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="contact_type">Jenis kontak</label>
+        <select class="form-select" id="contact_type" name="contact_type">
+          <option value="whatsapp" {% if form.contact_type == 'whatsapp' %}selected{% endif %}>WhatsApp</option>
+          <option value="instagram" {% if form.contact_type == 'instagram' %}selected{% endif %}>Instagram</option>
+        </select>
+      </div>
+      <div class="col-md-8 mb-3">
+        <label class="form-label" for="contact">Kontakmu</label>
+        <input class="form-control" id="contact" name="contact" maxlength="100"
+               value="{{ form.contact }}" required>
+      </div>
+    </div>
+
+    <p class="small text-secondary">
+      Kontakmu hanya dilihat oleh penemu. Kamu maksimal mengajukan 3 klaim untuk barang yang sama.
+    </p>
+    <button class="btn btn-primary btn-lg w-100" type="submit">Kirim Klaim</button>
+  </form>
+</div>
+
+<script>
+  (function () {
+    var type = document.getElementById("contact_type");
+    var input = document.getElementById("contact");
+    function update() {
+      input.placeholder = type.value === "whatsapp" ? "081234567890" : "@username";
+    }
+    type.addEventListener("change", update);
+    update();
+  })();
+</script>
+{% endblock %}
