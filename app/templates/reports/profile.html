@@ -5,61 +5,111 @@
 {% set status_label = {"active": "Masih dicari", "claim_pending": "Klaim diproses", "resolved": "Sudah kembali"} %}
 {% set type_label = {"lost": "Hilang", "found": "Ditemukan"} %}
 
-<section class="section">
-  <div class="container" style="max-width: 860px;">
+<section class="py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-9 mx-auto">
 
-    <div class="profile-card mb-4">
-      <div class="profile-avatar">{{ current_user.name[:1]|upper }}</div>
-      <div class="profile-info">
-        <h2>{{ current_user.name }}</h2>
-        <p>{{ current_user.email }}</p>
-      </div>
-      <form method="post" action="{{ url_for('auth.logout') }}">
-        <button type="submit" class="btn btn-soft">Logout</button>
-      </form>
-    </div>
-
-    <div class="profile-stats mb-4">
-      {% for label, value in [("Total laporan", stats.total), ("Barang hilang", stats.lost), ("Barang ditemukan", stats.found), ("Sudah kembali", stats.resolved)] %}
-      <div class="profile-stat">
-        <div class="profile-stat-num">{{ value }}</div>
-        <div class="profile-stat-label">{{ label }}</div>
-      </div>
-      {% endfor %}
-    </div>
-
-    <div class="profile-actions mb-4">
-      {% if has.report %}
-      <a href="{{ url_for('items.report') }}" class="btn btn-primary">Laporkan barang</a>
-      {% endif %}
-      {% if has.my_reports %}
-      <a href="{{ url_for('reports.my_reports') }}" class="btn btn-soft">Lihat semua laporan saya</a>
-      {% endif %}
-    </div>
-
-    <h4 class="mb-3">Laporan terbaru</h4>
-    {% if recent %}
-    <div class="profile-list">
-      {% for item in recent %}
-      <div class="profile-row">
-        <div>
-          <strong>
-            {% if has.detail %}
-            <a href="{{ url_for('items.detail', item_id=item.id) }}">{{ item.name }}</a>
-            {% else %}{{ item.name }}{% endif %}
-          </strong>
-          <div class="profile-row-meta">
-            {{ type_label.get(item.report_type, item.report_type) }} · {{ item.category }} · {{ item.location }}
+        <!-- Kartu identitas -->
+        <div class="fi-pf-head">
+          <div class="fi-pf-avatar">{{ current_user.name[:1]|upper }}</div>
+          <div class="fi-pf-id">
+            <h1>{{ current_user.name }}</h1>
+            <p>{{ current_user.email }}</p>
+          </div>
+          <div class="fi-pf-actions">
+            <a href="{{ url_for('items.report') }}" class="btn btn-light">
+              <i class="bi bi-plus-lg me-1"></i>Laporkan barang
+            </a>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+              <button type="submit" class="btn btn-outline-light">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+              </button>
+            </form>
           </div>
         </div>
-        <span class="profile-badge">{{ status_label.get(item.status, item.status) }}</span>
-      </div>
-      {% endfor %}
-    </div>
-    {% else %}
-    <p class="profile-empty">Kamu belum membuat laporan.</p>
-    {% endif %}
 
+        <!-- Peringatan klaim masuk -->
+        {% if incoming %}
+        <div class="fi-pf-alert">
+          <i class="bi bi-bell-fill"></i>
+          <div>
+            <strong>{{ incoming }} klaim menunggu keputusanmu</strong>
+            <span>Ada orang yang mengaku sebagai pemilik barang yang kamu temukan.</span>
+          </div>
+          <a href="{{ url_for('reports.my_reports') }}" class="btn btn-sm btn-primary">Tinjau</a>
+        </div>
+        {% endif %}
+
+        <!-- Statistik -->
+        <h2 class="fi-pf-h">Statistik laporan</h2>
+        <div class="fi-pf-stats">
+          <div class="fi-pf-stat">
+            <b>{{ stats.total }}</b>
+            <span>Total laporan</span>
+          </div>
+          <div class="fi-pf-stat st-lost">
+            <b>{{ stats.lost }}</b>
+            <span>Barang hilang</span>
+          </div>
+          <div class="fi-pf-stat st-found">
+            <b>{{ stats.found }}</b>
+            <span>Barang ditemukan</span>
+          </div>
+          <div class="fi-pf-stat st-done">
+            <b>{{ stats.resolved }}</b>
+            <span>Sudah kembali</span>
+          </div>
+        </div>
+
+        <!-- Tingkat penyelesaian -->
+        <div class="fi-pf-panel mb-4">
+          <div class="d-flex justify-content-between mb-2">
+            <strong>Tingkat penyelesaian</strong>
+            <span class="text-muted">{{ stats.done_pct }}%</span>
+          </div>
+          <progress class="fi-pf-bar" value="{{ stats.done_pct }}" max="100"></progress>
+          <div class="fi-pf-mini">
+            <span><i class="bi bi-search"></i>{{ stats.active }} masih dicari</span>
+            <span><i class="bi bi-hourglass-split"></i>{{ stats.claim_pending }} klaim diproses</span>
+            <span><i class="bi bi-hand-index"></i>{{ claim_stats.total }} klaim yang kamu ajukan</span>
+            <span><i class="bi bi-check2-circle"></i>{{ claim_stats.approved }} klaim disetujui</span>
+          </div>
+        </div>
+
+        <!-- Laporan terbaru -->
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="fi-pf-h mb-0">Laporan terbaru</h2>
+          <a href="{{ url_for('reports.my_reports') }}" class="fi-link text-decoration-none">
+            Lihat semua <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+
+        {% if recent %}
+        <div class="fi-pf-list">
+          {% for item in recent %}
+          <a href="{{ url_for('items.detail', item_id=item.id) }}" class="fi-pf-row">
+            <span class="fi-pf-dot is-{{ item.report_type }}">
+              <i class="bi {{ 'bi-search' if item.report_type == 'lost' else 'bi-box-seam' }}"></i>
+            </span>
+            <span class="fi-pf-row-body">
+              <strong>{{ item.name }}</strong>
+              <small>{{ type_label.get(item.report_type, item.report_type) }} · {{ item.category }} · {{ item.location }}</small>
+            </span>
+            <span class="fi-pf-status s-{{ item.status }}">{{ status_label.get(item.status, item.status) }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="fi-empty">
+          <i class="bi bi-inbox"></i>
+          <h5>Kamu belum membuat laporan</h5>
+          <p>Laporan barang hilang atau ditemukan akan muncul di sini.</p>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
   </div>
 </section>
 {% endblock %}
