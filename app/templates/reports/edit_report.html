@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Edit Laporan — FindIt{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 640px;">
+    <h2 class="mb-4">Edit laporan</h2>
+
+    <form method="post" enctype="multipart/form-data"
+          style="padding:24px; background:#fff; border-radius:var(--radius, 18px); box-shadow:0 8px 24px -12px rgba(15,23,42,.15);">
+
+      <div class="mb-3">
+        <label class="form-label" for="name">Nama barang</label>
+        <input class="form-control" type="text" id="name" name="name"
+               value="{{ item.name }}" required maxlength="120">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="category">Kategori</label>
+        <input class="form-control" type="text" id="category" name="category"
+               value="{{ item.category }}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="color">Warna</label>
+        <input class="form-control" type="text" id="color" name="color"
+               value="{{ item.color or '' }}">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="location">Lokasi</label>
+        <input class="form-control" type="text" id="location" name="location"
+               value="{{ item.location }}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="date">Tanggal</label>
+        <input class="form-control" type="date" id="date" name="date"
+               value="{{ item.date.strftime('%Y-%m-%d') if item.date else '' }}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="description">Deskripsi</label>
+        <textarea class="form-control" id="description" name="description"
+                  rows="4">{{ item.description or '' }}</textarea>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="contact_type">Jenis kontak</label>
+        <select class="form-select" id="contact_type" name="contact_type">
+          <option value="whatsapp" {% if item.contact_type == 'whatsapp' %}selected{% endif %}>WhatsApp</option>
+          <option value="instagram" {% if item.contact_type == 'instagram' %}selected{% endif %}>Instagram</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="contact">Kontak</label>
+        <input class="form-control" type="text" id="contact" name="contact"
+               value="{{ item.contact }}" required>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label" for="photo">Foto baru (opsional)</label>
+        <input class="form-control" type="file" id="photo" name="photo" accept="image/*">
+        {% if item.photo %}
+        <small style="color:var(--muted, #64748b);">Kosongkan kalau tidak ingin mengganti foto.</small>
+        {% endif %}
+      </div>
+
+      <div style="display:flex; gap:12px;">
+        <button type="submit" class="btn btn-primary">Simpan perubahan</button>
+        <a href="{{ url_for('reports.my_reports') }}" class="btn btn-soft">Batal</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
