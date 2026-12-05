@@ -103,5 +103,22 @@ def update_status(item_id):
 @reports_bp.route("/profile")
 @login_required
 def profile():
-    reports_count = Item.query.filter_by(user_id=current_user.id).count()
-    return render_template("reports/profile.html", reports_count=reports_count)
+    mine = Item.query.filter_by(user_id=current_user.id)
+
+    stats = {
+        "total": mine.count(),
+        "lost": mine.filter_by(report_type="lost").count(),
+        "found": mine.filter_by(report_type="found").count(),
+        "resolved": mine.filter_by(status="resolved").count(),
+    }
+    recent = mine.order_by(Item.created_at.desc()).limit(5).all()
+
+    views = current_app.view_functions
+    has = {
+        "report": "items.report" in views,
+        "detail": "items.detail" in views,
+        "my_reports": "reports.my_reports" in views,
+    }
+
+    return render_template("reports/profile.html",
+                           stats=stats, recent=recent, has=has)

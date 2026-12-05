@@ -42,13 +42,9 @@
             </td>
             <td class="d-flex gap-2">
               <a class="btn btn-soft btn-sm"
-<<<<<<< Updated upstream:app/templates/reports/my_reports.html
-                 href="{{ url_for('items.detail', item_id=item.id) }}">Lihat</a>
-=======
                  href="{{ url_for('reports.edit_report', item_id=item.id) }}">Lihat</a>
->>>>>>> Stashed changes:app/templates/report/my_reports.html
               <a class="btn btn-soft btn-sm"
-                 href="{{ url_for('items.edit', item_id=item.id) }}">Ubah</a>
+                 href="{{ url_for('reports.edit_report', item_id=item.id) }}">Ubah</a>
               <form method="post"
                     action="{{ url_for('reports.delete_report', item_id=item.id) }}"
                     onsubmit="return confirm('Hapus laporan ini?')">
