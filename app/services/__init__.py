@@ -90,14 +90,14 @@ def get_recommendations_for_user(user_id, limit=3):
             if score < MIN_SCORE:
                 continue
             current = best.get(found.id)
-            if current is None or score > current["score"]:
+            if current is None or score > current["points"]:
                 best[found.id] = {
-                    "found": found,
-                    "lost": lost,
-                    "score": score,
-                    "percent": min(100, round(score / MAX_SCORE * 100)),
+                    "match": found,            # dibaca template: r.match
+                    "my_item": lost,           # dibaca template: r.my_item
+                    "score": min(100, round(score / MAX_SCORE * 100)),  # persen, dibaca r.score
+                    "points": score,           # poin mentah, untuk pengurutan
                     "reasons": reasons,
                 }
 
-    ranked = sorted(best.values(), key=lambda r: r["score"], reverse=True)
+    ranked = sorted(best.values(), key=lambda r: r["points"], reverse=True)
     return ranked[:limit]
