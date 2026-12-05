@@ -2,16 +2,64 @@
 {% block title %}Profile — FindIt{% endblock %}
 
 {% block content %}
-<section class="section">
-  <div class="container" style="max-width: 560px;">
-    <h2 class="mb-4">Profile</h2>
-    <p><strong>Nama:</strong> {{ current_user.name }}</p>
-    <p><strong>Email:</strong> {{ current_user.email }}</p>
-    <p><strong>Jumlah laporan:</strong> {{ report_count }}</p>
+{% set status_label = {"active": "Masih dicari", "claim_pending": "Klaim diproses", "resolved": "Sudah kembali"} %}
+{% set type_label = {"lost": "Hilang", "found": "Ditemukan"} %}
 
-    <form method="post" action="{{ url_for('auth.logout') }}">
-      <button type="submit" class="btn btn-soft">Logout</button>
-    </form>
+<section class="section">
+  <div class="container" style="max-width: 860px;">
+
+    <div class="profile-card mb-4">
+      <div class="profile-avatar">{{ current_user.name[:1]|upper }}</div>
+      <div class="profile-info">
+        <h2>{{ current_user.name }}</h2>
+        <p>{{ current_user.email }}</p>
+      </div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <button type="submit" class="btn btn-soft">Logout</button>
+      </form>
+    </div>
+
+    <div class="profile-stats mb-4">
+      {% for label, value in [("Total laporan", stats.total), ("Barang hilang", stats.lost), ("Barang ditemukan", stats.found), ("Sudah kembali", stats.resolved)] %}
+      <div class="profile-stat">
+        <div class="profile-stat-num">{{ value }}</div>
+        <div class="profile-stat-label">{{ label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="profile-actions mb-4">
+      {% if has.report %}
+      <a href="{{ url_for('items.report') }}" class="btn btn-primary">Laporkan barang</a>
+      {% endif %}
+      {% if has.my_reports %}
+      <a href="{{ url_for('reports.my_reports') }}" class="btn btn-soft">Lihat semua laporan saya</a>
+      {% endif %}
+    </div>
+
+    <h4 class="mb-3">Laporan terbaru</h4>
+    {% if recent %}
+    <div class="profile-list">
+      {% for item in recent %}
+      <div class="profile-row">
+        <div>
+          <strong>
+            {% if has.detail %}
+            <a href="{{ url_for('items.detail', item_id=item.id) }}">{{ item.name }}</a>
+            {% else %}{{ item.name }}{% endif %}
+          </strong>
+          <div class="profile-row-meta">
+            {{ type_label.get(item.report_type, item.report_type) }} · {{ item.category }} · {{ item.location }}
+          </div>
+        </div>
+        <span class="profile-badge">{{ status_label.get(item.status, item.status) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="profile-empty">Kamu belum membuat laporan.</p>
+    {% endif %}
+
   </div>
 </section>
 {% endblock %}
