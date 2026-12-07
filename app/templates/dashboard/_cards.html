@@ -70,7 +70,6 @@
     <div class="fi-match-for">Mirip dengan laporanmu: <strong>{{ r.my_item.name }}</strong></div>
     <div class="fi-match-title">{{ m.name }}</div>
     <div class="fi-match-meta"><i class="bi bi-geo-alt"></i> {{ m.location }} · {{ m.date.strftime('%d %b') }}</div>
-    {% set score = r.score|round|int %}
     <div class="fi-match-bar"><span style="width: {{ r.score|round|int }}%"></span></div>
   </div>
   {% if has.detail %}
