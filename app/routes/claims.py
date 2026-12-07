@@ -2,6 +2,7 @@ from flask import (Blueprint, render_template, request, redirect,
                    url_for, flash, abort)
 from flask_login import login_required, current_user
 
+from app import db
 from app.models import Item, Claim
 from app.services import claim_flow
 from app.services.item_form import CONTACT_TYPES, clean_contact
@@ -16,7 +17,7 @@ def _to_detail(item_id):
 
 
 def _own_item(item_id):
-    item = Item.query.get_or_404(item_id)
+    item = db.get_or_404(Item, item_id)
     if item.user_id != current_user.id:
         abort(403)
     return item
@@ -24,7 +25,7 @@ def _own_item(item_id):
 
 def _claim_for_finder(claim_id):
     """Klaim yang masuk ke laporan milik user yang sedang login."""
-    claim = Claim.query.get_or_404(claim_id)
+    claim = db.get_or_404(Claim, claim_id)
     if claim.item.user_id != current_user.id:
         abort(403)
     return claim
@@ -34,7 +35,7 @@ def _claim_for_finder(claim_id):
 @claims_bp.route("/items/<int:item_id>/claim", methods=["GET", "POST"])
 @login_required
 def new(item_id):
-    item = Item.query.get_or_404(item_id)
+    item = db.get_or_404(Item, item_id)
     ok, reason = claim_flow.can_claim(item, current_user)
     if not ok:
         flash(reason, "warning")
@@ -100,7 +101,7 @@ def reject(claim_id):
 @claims_bp.route("/claims/<int:claim_id>/cancel", methods=["POST"])
 @login_required
 def cancel(claim_id):
-    claim = Claim.query.get_or_404(claim_id)
+    claim = db.get_or_404(Claim, claim_id)
     if claim.claimant_id != current_user.id:
         abort(403)
     if claim.status not in claim_flow.LIVE or claim.item.status == "resolved":

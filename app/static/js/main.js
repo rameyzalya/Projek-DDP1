@@ -46,3 +46,21 @@ if (pass && bar && text) {
 document.querySelectorAll(".flash-wrap .alert").forEach((el) => {
   setTimeout(() => bootstrap.Alert.getOrCreateInstance(el).close(), 5000);
 });
+
+
+// Navbar di halaman Beranda: menu ikut menyala sesuai bagian yang sedang terlihat
+const spyLinks = document.querySelectorAll("[data-spy]");
+const spySections = [...spyLinks].map((a) => document.getElementById(a.dataset.spy)).filter(Boolean);
+if (spySections.length) {
+  const homeLink = document.querySelector("[data-spy-home]");
+  const updateSpy = () => {
+    let current = null;
+    spySections.forEach((s) => {
+      if (s.getBoundingClientRect().top <= 120) current = s.id;   // 120px = tinggi navbar + jarak
+    });
+    spyLinks.forEach((a) => a.classList.toggle("active", a.dataset.spy === current));
+    if (homeLink) homeLink.classList.toggle("active", current === null);
+  };
+  updateSpy();
+  window.addEventListener("scroll", updateSpy, { passive: true });
+}

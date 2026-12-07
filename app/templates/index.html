@@ -16,9 +16,8 @@
         </p>
         <div class="d-flex flex-wrap gap-3 mt-4">
           {% if current_user.is_authenticated %}
-            {# TODO: ganti href="#" dengan url_for(...) setelah fitur laporan dibuat #}
-            <a href="#" class="btn btn-primary btn-lg"><i class="bi bi-plus-circle me-2"></i>Laporkan Barang</a>
-            <a href="#" class="btn btn-soft btn-lg"><i class="bi bi-search me-2"></i>Telusuri Barang</a>
+            <a href="{{ url_for('items.report') }}" class="btn btn-primary btn-lg"><i class="bi bi-plus-circle me-2"></i>Laporkan Barang</a>
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-soft btn-lg"><i class="bi bi-search me-2"></i>Telusuri Barang</a>
           {% else %}
             <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Mulai Sekarang <i class="bi bi-arrow-right ms-2"></i></a>
             <a href="{{ url_for('auth.login') }}" class="btn btn-soft btn-lg">Saya sudah punya akun</a>

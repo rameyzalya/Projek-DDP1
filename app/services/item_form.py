@@ -32,6 +32,13 @@ def has_file(f):
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXT
 
+def is_real_image(file):
+    """Cek isi file (bukan hanya ekstensi): JPEG, PNG, atau WEBP asli."""
+    head = file.stream.read(12)
+    file.stream.seek(0)
+    return (head.startswith(b"\xff\xd8\xff")                          # JPEG
+            or head.startswith(b"\x89PNG\r\n\x1a\n")                    # PNG
+            or (head[:4] == b"RIFF" and head[8:12] == b"WEBP"))        # WEBP
 
 def save_photo(file):
     """Simpan foto dengan nama acak (uuid), kembalikan nama file."""
@@ -114,9 +121,9 @@ def validate(form, photo):
         if err:
             errors.append(err)
 
-    if has_file(photo) and not allowed_file(photo.filename):
-        errors.append("Foto harus berformat JPG, PNG, atau WEBP.")
-
+    if has_file(photo) and not (allowed_file(photo.filename) and is_real_image(photo)):
+        errors.append("Foto harus berformat JPG, PNG, atau WEBP yang valid.")
+        
     data = {
         "name": form["name"],
         "category": form["category"],

@@ -1,8 +1,11 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 from app import db, login_manager
 
+def utcnow():
+    """Waktu UTC tanpa tzinfo (datetime.utcnow() sudah deprecated di Python 3.12+)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -17,7 +20,6 @@ class User(UserMixin, db.Model):
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
 
-
 class Item(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
@@ -30,9 +32,9 @@ class Item(db.Model):
     date = db.Column(db.Date, nullable=False)
     photo = db.Column(db.String(255))
     contact_type = db.Column(db.String(20), nullable=False, default="whatsapp")  # whatsapp / instagram
-    contact = db.Column (db.String(100), nullable=False, default="")
+    contact = db.Column(db.String(100), nullable=False, default="")
     status = db.Column(db.String(20), default="active")  # active / claim_pending / resolved
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
 
 class Claim(db.Model):
     """Pengajuan klaim kepemilikan atas laporan barang ditemukan."""
@@ -48,7 +50,7 @@ class Claim(db.Model):
     contact = db.Column(db.String(100), nullable=False)
     # pending | approved | rejected | cancelled
     status = db.Column(db.String(20), nullable=False, default="pending")
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     decided_at = db.Column(db.DateTime)
 
     item = db.relationship(
