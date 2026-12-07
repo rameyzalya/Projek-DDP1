@@ -3,7 +3,6 @@
 Halaman utama setelah login (/dashboard). Menampilkan statistik, rekomendasi
 Smart Matching, daftar barang hilang (fitur utama, dengan pencarian, filter,
 urutan, dan pagination), barang ditemukan, serta laporan milik pengguna.
-Dokumentasi lengkap: docs/dashboard.md
 """
 
 from datetime import date, timedelta
@@ -82,10 +81,11 @@ def _apply_filters(query, f):
 
 
 def _get_recommendations(user_id):
-    """Rekomendasi Smart Matching. Kosong bila fungsinya belum ada atau error."""
+    """Rekomendasi Smart Matching. Kosong bila gagal dimuat atau error."""
     try:
-        from app.services import get_recommendations_for_user
-    except ImportError:
+        from app.services.matching import get_recommendations_for_user
+    except ImportError:   # mis. library RapidFuzz diblokir Windows (lihat README)
+        current_app.logger.exception("Smart Matching tidak bisa dimuat")
         return []
     try:
         return get_recommendations_for_user(user_id, limit=3)
