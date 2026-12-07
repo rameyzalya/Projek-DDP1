@@ -86,21 +86,18 @@ Projek-DDP1/
 │   ├── __init__.py            # create_app, db, login manager
 │   ├── models.py              # model database (User, Item, Claim)
 │   ├── routes/
+│   │   ├── main.py            # landing page
 │   │   ├── auth.py            # register, login, logout
-│   │   ├── items.py           # buat, detail, edit laporan, dashboard
+│   │   ├── dashboard.py       # dashboard, pencarian, filter, rekomendasi
+│   │   ├── items.py           # buat, detail, edit, hapus laporan
+│   │   ├── claims.py          # ajukan, setujui, tolak, batalkan klaim
 │   │   └── reports.py         # My Reports dan Profile
 │   ├── services/
-│   │   ├── matching.py        # algoritma Smart Matching
+│   │   ├── matching.py        # Smart Matching (RapidFuzz)
 │   │   ├── claim_flow.py      # alur klaim dan perubahan status
-│   │   └── item_form.py       # validasi form, label status, hapus foto
-│   ├── templates/
-│   │   ├── base.html          # layout dasar (navbar, flash, footer)
-│   │   ├── index.html         # landing page
-│   │   └── reports/           # my_reports.html, profile.html
-│   └── static/
-│       ├── css/style.css      # seluruh gaya aplikasi
-│       ├── js/main.js         # interaksi sisi klien
-│       └── uploads/           # foto laporan
+│   │   └── item_form.py       # validasi form, foto, label status
+│   ├── templates/             # base, index, auth/, dashboard/, items/, claims/, reports/
+│   └── static/                # css/style.css, js/main.js, uploads/
 ├── config.py                  # konfigurasi aplikasi
 ├── run.py                     # entry point
 ├── requirements.txt           # daftar dependensi
