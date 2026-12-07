@@ -154,4 +154,4 @@ def delete(item_id):
 @items_bp.app_errorhandler(413)
 def file_too_large(e):
     flash("Ukuran foto maksimal 5 MB.", "danger")
-    return redirect(url_for("items.report"))
+    return redirect(request.referrer or url_for("items.report"))
